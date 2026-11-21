@@ -1,0 +1,225 @@
+{
+  "name": "03 LLM JSON output",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "61cb7be7-f024-4a98-8ac8-fde1eb5d1b6e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { email: \"Hi, I ordered a laptop 10 days ago and it still hasn't arrived. Order #4821. Please help.\" } },\n  { json: { email: \"The blender I received is broken. I want my money back immediately!\" } },\n  { json: { email: \"Hallo, meine Bestellung ist noch nicht angekommen. Können Sie mir sagen, wo sie ist?\" } },\n  { json: { email: \"Ich möchte mein Abonnement kündigen und eine Rückerstattung für diesen Monat.\" } },\n  { json: { email: \"Hey, quick question about your stuff.\" } }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "64ff5063-5ca5-4b8d-82c8-2735fc72224a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-haiku-5-5\",\n  \"max_tokens\": 300,\n  \"system\": \"You classify customer support emails. Reply with ONLY a JSON object with keys: intent (order_status, refund, complaint, question, other), urgency (low, medium, high), language (en, de), summary (one short English sentence).\",\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.email) }} }]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        832,
+        0
+      ],
+      "id": "b00f741c-df12-44e6-b780-c601fa0412fc",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rR9iyxqIMKc78CRY",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ae7e30e1-acf9-400f-a87d-15b15e2b86c4",
+              "name": "result",
+              "value": "={{ JSON.parse($json.content.find(c => c.type === 'text').text) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1056,
+        0
+      ],
+      "id": "af39a9b2-53c4-4585-8fde-52a9755f26d4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify this customer email: {{ $json.email }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        -432
+      ],
+      "id": "fdcc228c-75bc-457b-8cfc-8c10e13ed0fd",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        448,
+        -240
+      ],
+      "id": "1fb0188b-bf5b-4f0d-8d4e-bfc3143bd7c4",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "wLQdrElGwGs76sYd",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"intent\": { \"type\": \"string\", \"enum\": [\"order_status\", \"refund\", \"complaint\", \"question\", \"other\"] },\n    \"urgency\": { \"type\": \"string\", \"enum\": [\"low\", \"medium\", \"high\"] },\n    \"language\": { \"type\": \"string\", \"enum\": [\"en\", \"de\"] },\n    \"summary\": { \"type\": \"string\" }\n  },\n  \"required\": [\"intent\", \"urgency\", \"language\", \"summary\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        -240
+      ],
+      "id": "6d4d77e7-4eb5-419e-a6f9-6b25b950f23a",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        []
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7d452ee4-2911-4f5f-a96b-23ee5e64802c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d094b3694a35648db61e7894f60fecb08dc5b2e578987a1a82e4dc7f08594cd"
+  },
+  "nodeGroups": [],
+  "id": "blUCsxPyzh1PTDKi",
+  "tags": []
+}

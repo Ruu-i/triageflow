@@ -1,0 +1,77 @@
+{
+  "name": "01 Webhook to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contact",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a3fe3d49-ea69-4633-b068-5dc75c29b9bd",
+      "name": "Webhook",
+      "webhookId": "bec90106-50d6-4952-a523-ee8f89c681a9"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#triage",
+          "mode": "name"
+        },
+        "text": "=New message from {{ $json.body.name }}: {{ $json.body.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2cc4bf83-b392-4ee8-838d-18cebafd5afe",
+      "name": "Send a message",
+      "webhookId": "bab60123-2d80-414a-87e5-1f4a36e323f7",
+      "credentials": {
+        "slackApi": {
+          "id": "3jYIfTuop9ipY3ke",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3b4baa6f-9c13-4003-8250-47ebbef1d274",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d094b3694a35648db61e7894f60fecb08dc5b2e578987a1a82e4dc7f08594cd"
+  },
+  "nodeGroups": [],
+  "id": "Uzh2sjWw0DzXmcs4",
+  "tags": []
+}

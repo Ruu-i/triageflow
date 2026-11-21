@@ -1,0 +1,189 @@
+{
+  "name": "02 Scheduled HTTP call",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "214760cb-23f7-4e12-9b1d-cdc6ec49bf86",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.frankfurter.app/latest?from=EUR&to=USD",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9ad89750-555f-426c-8c87-7ae2cba95b40",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7d6e4438-8b8b-4330-9ae3-cf9660079098",
+              "name": "rate",
+              "value": "={{ $json.rates.USD }}",
+              "type": "number"
+            },
+            {
+              "id": "ae60e107-ca7b-4184-a79b-9bfdb5337a47",
+              "name": "date",
+              "value": "={{ $json.date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2b93d8d9-6d0a-4b63-b681-94ea0d5888c1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cb6d065f-cc5d-41db-89b8-17d7d2cf5092",
+              "leftValue": "={{ $json.rate }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "531e8dbf-acde-44aa-bc5b-2e06e7834180",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#triage",
+          "mode": "name"
+        },
+        "text": "=EUR to USD is {{ $json.rate }} on {{ $json.date }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "3d7c2a9e-e58a-428b-83d0-7483b2ce5768",
+      "name": "Send a message",
+      "webhookId": "1fd1bb19-b2ba-4ca2-b295-734a6f24042e",
+      "credentials": {
+        "slackApi": {
+          "id": "3jYIfTuop9ipY3ke",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e3461aa5-5c60-4ec9-a019-c9d82409faf3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d094b3694a35648db61e7894f60fecb08dc5b2e578987a1a82e4dc7f08594cd"
+  },
+  "nodeGroups": [],
+  "id": "IEs9pgANRKw93CeD",
+  "tags": []
+}
