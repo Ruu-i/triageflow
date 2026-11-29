@@ -57,10 +57,20 @@ services:
       - "5678:5678"
     volumes:
       - n8n_data:/home/node/.n8n
+    environment:
+      <<: *n8n-env
+      N8N_DISABLE_PRODUCTION_MAIN_PROCESS: "true"
+      WEBHOOK_URL: http://localhost:5679/
 
   n8n-worker:
     <<: *n8n
     command: worker
+
+  n8n-webhook:
+    <<: *n8n
+    command: webhook
+    ports:
+      - "5679:5678"
 
 volumes:
   db_data:
