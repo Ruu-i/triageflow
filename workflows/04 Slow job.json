@@ -1,0 +1,100 @@
+{
+  "name": "04 Slow job",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "slow",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "314bc43f-6c36-4d02-af11-92a192959119",
+      "name": "Webhook",
+      "webhookId": "9de3aaf8-0ab4-421b-a468-7610aea858e3"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e04006a1-3484-48c0-845a-ccf5e3b6ca86",
+      "name": "Wait",
+      "webhookId": "931d4552-fef1-434e-8a00-539ad4a9123c"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#triage",
+          "mode": "name"
+        },
+        "text": "Slow job finished",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "94d7cb57-d3f9-40f2-9442-a32cffa1010e",
+      "name": "Send a message",
+      "webhookId": "d8c57c38-f696-45cf-bfd0-5801dcff7857",
+      "credentials": {
+        "slackApi": {
+          "id": "Peup7WV7iyIcxdbm",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a46e0e33-43a7-4426-b63a-78c1de0c16b9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22cd81b294044ff22084b11d346f5615489b1fbaeaf3823ea6526c78d16dfaec"
+  },
+  "nodeGroups": [],
+  "id": "KiHqijJ34a6DIKHu",
+  "tags": []
+}
