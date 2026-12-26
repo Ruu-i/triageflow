@@ -13,6 +13,10 @@ x-n8n: &n8n
     QUEUE_BULL_REDIS_PORT: 6379
     QUEUE_HEALTH_CHECK_ACTIVE: "true"
     OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: "true"
+    N8N_HOST: ${DOMAIN}
+    N8N_PROTOCOL: https
+    N8N_WEBHOOK_URL: https://${DOMAIN}/
+    N8N_PROXY_HOPS: "1"
     GENERIC_TIMEZONE: ${GENERIC_TIMEZONE}
     TZ: ${GENERIC_TIMEZONE}
   depends_on:
@@ -23,8 +27,22 @@ x-n8n: &n8n
   networks: [backend]
 
 services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [backend]
+
   postgres:
-    image: postgres:16
+    image: postgres:17
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -53,14 +71,11 @@ services:
 
   n8n:
     <<: *n8n
-    ports:
-      - "5678:5678"
     volumes:
       - n8n_data:/home/node/.n8n
     environment:
       <<: *n8n-env
       N8N_DISABLE_PRODUCTION_MAIN_PROCESS: "true"
-      WEBHOOK_URL: http://localhost:5679/
 
   n8n-worker:
     <<: *n8n
@@ -69,13 +84,13 @@ services:
   n8n-webhook:
     <<: *n8n
     command: webhook
-    ports:
-      - "5679:5678"
 
 volumes:
   db_data:
   n8n_data:
   redis_data:
+  caddy_data:
+  caddy_config:
 
 networks:
   backend:
